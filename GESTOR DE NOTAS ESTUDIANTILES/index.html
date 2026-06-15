@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Notas Estudiantiles</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        /* Clases para el requisito 4: Resaltar filas */
+        .aprobado { background-color: #E8F5E9; color: #2E7D32; }
+        .desaprobado { background-color: #FFEBEE; color: #C62828; }
+        
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .form-group { margin-bottom: 10px; }
+        .panel-estadisticas { border: 1px solid #2E7D32; padding: 15px; margin-top: 20px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <h2>🎓 Gestor de Notas Estudiantiles</h2>
+
+        <fieldset>
+            <legend>Agregar Estudiante</legend>
+            <div class="form-group">
+                <label>Nombre:</label>
+                <input type="text" v-model="nuevoEstudiante.nombre" placeholder="Nombre del estudiante">
+            </div>
+            <div class="form-group">
+                <label>Nota 1:</label>
+                <input type="number" v-model.number="nuevoEstudiante.nota1" min="0" max="20">
+            </div>
+            <div class="form-group">
+                <label>Nota 2:</label>
+                <input type="number" v-model.number="nuevoEstudiante.nota2" min="0" max="20">
+            </div>
+            <div class="form-group">
+                <label>Nota 3:</label>
+                <input type="number" v-model.number="nuevoEstudiante.nota3" min="0" max="20">
+            </div>
+            <button @click="agregarEstudiante">Agregar Estudiante</button>
+        </fieldset>
+
+        <hr>
+
+        <div class="form-group" style="margin-top: 15px;">
+            <label>🔍 Buscar estudiante:</label>
+            <input type="text" v-model="busqueda" placeholder="Filtrar por nombre...">
+        </div>
+
+        <p v-if="estudiantesFiltrados.length === 0" style="color: #c62828; font-weight: bold;">
+            ⚠️ ¡Sin estudiantes que coincidan con la búsqueda!
+        </p>
+
+        <table v-else>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Nota 1</th>
+                    <th>Nota 2</th>
+                    <th>Nota 3</th>
+                    <th>Promedio</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(estudiante, indice) in estudiantesFiltrados" 
+                    :key="estudiante.id" 
+                    :class="estudiante.promedio >= 11 ? 'aprobado' : 'desaprobado'">
+                    
+                    <td>{{ estudiante.nombre }}</td>
+                    <td>{{ estudiante.nota1 }}</td>
+                    <td>{{ estudiante.nota2 }}</td>
+                    <td>{{ estudiante.nota3 }}</td>
+                    <td><strong>{{ estudiante.promedio }}</strong></td>
+                    <td>
+                        <button @click="eliminarEstudiante(estudiante.id)">❌ Eliminar</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="panel-estadisticas" v-show="listaEstudiantes.length > 0">
+            <h3>📊 Panel de Estadísticas</h3>
+            <p>Promedio General del Grupo: <strong>{{ estadisticas.promedioGeneral }}</strong></p>
+            <p>Total Aprobados (Promedio >= 11): <span style="color: green; font-weight: bold;">{{ estadisticas.totalAprobados }}</span></p>
+            <p>Total Desaprobados: <span style="color: red; font-weight: bold;">{{ estadisticas.totalDesaprobados }}</span></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
